@@ -31,7 +31,7 @@ Swift/SwiftUI로 만드는 futureETP 앱(iOS). 기능·화면·동작은 RN 앱(
 
 결정이 바뀌면 해당 문서도 함께 갱신한다.
 
-- `TODO.md`: 단계별 남은 항목. 끝난 블록은 `docs/history.md`(필요해지면 만든다)로 옮긴다
+- `TODO.md`: 단계별 남은 항목. 끝난 블록은 `docs/history.md`로 옮긴다
 - `docs/tech-stack.md`: 스택 후보와 확정 결과(버전·출처 날짜)
 - `docs/architecture.md`: 디렉터리 구조, 레이어, RN 구조 대응, D-번호 적용표
 - `docs/decisions.md`: 이 저장소 결정 IOS-xxx. D-xxx(공통)와 번호가 겹치지 않는다
@@ -52,11 +52,7 @@ Swift/SwiftUI로 만드는 futureETP 앱(iOS). 기능·화면·동작은 RN 앱(
 - 언어: Swift 6(strict concurrency)
 - 레이어(MVVM + repository, IOS-005): SwiftUI View → `@Observable` 화면 Model(ViewModel, `<Screen>Model`) → repository(protocol, 조회·캐시) → API client. UseCase·Entity 계층은 두지 않는다. 화면에서 HTTP를 직접 부르지 않는다 (D-041 대응)
 - 앱은 계산하지 않는다. 서버 값을 표시만 한다(포맷·반올림 표시는 예외)
-- API
-  - 기본 경로 `<서버>/v1`. `/v1/health` 밖 모든 요청에 `Authorization: Bearer <접근 키>`와 `X-Device-Id: <installation ID>` (D-036, D-120)
-  - 응답은 항상 `{ success: true, data } | { success: false, error: { code, message } }`. 봉투와 `data`를 모델로 디코딩하고 실패는 `SCHEMA_MISMATCH` (D-042)
-  - 모든 실패는 `AppError`(서버 코드 `UNAUTHORIZED`·`RATE_LIMITED`·`VALIDATION_FAILED`·`NOT_FOUND`·`INTERNAL` + 앱 코드 `NETWORK`·`TIMEOUT`·`SCHEMA_MISMATCH`). 타임아웃 15초, 재시도는 `NETWORK`·`TIMEOUT`·`INTERNAL`만 최대 2회, 변경 요청은 자동 재시도 없음 (D-072)
-  - `UNAUTHORIZED`면 어느 화면에서든 B-b로 보내고 거절 줄을 보인다 (D-079)
+- API: 요청 헤더·응답 봉투·`AppError` 코드·타임아웃·재시도·`UNAUTHORIZED` 처리(B-b)는 위 "공통 문서"의 RN API 규약 절을 그대로 따른다. 값은 원본에만 두고 여기 옮겨 적지 않는다 (D-036, D-042, D-072, D-079, D-120)
   - 응답 모델은 `../futureETP_ReactNative/packages/shared/contract/schemas/*.json`과 필드·nullable·enum 값을 맞춘다. 모델 생성 도구를 쓰면 이 파일을 입력으로 한다 (D-142)
 - 접근 키·installation ID는 Keychain(`Security` 프레임워크, 작은 래퍼 하나)에만 둔다. 앱 번들·저장소에 넣지 않는다. 예외는 dev 변형의 `DEV_API_TOKEN`뿐 (D-043, D-044)
 - dev 서버 주소·`DEV_API_TOKEN`은 `Config/Secrets.xcconfig`(커밋 안 함, `Secrets.example.xcconfig`만 커밋) → Info.plist 값으로 넣고, dev configuration에서만 읽는다
@@ -80,7 +76,7 @@ Swift/SwiftUI로 만드는 futureETP 앱(iOS). 기능·화면·동작은 RN 앱(
 
 ## Commands
 
-`mise install`로 Tuist를 받은 뒤 `mise exec -- tuist …`(또는 mise activate한 셸에서 `tuist …`)로 쓴다. 전용 시뮬레이터는 `iPhone 18 Pro`(iOS 27.2). 다른 저장소 기기에는 설치하지 않는다(앱 ID가 같아 덮어쓴다). 전체 배정은 `../AGENTS.md`.
+`mise install`로 Tuist를 받은 뒤 `mise exec -- tuist …`(또는 mise activate한 셸에서 `tuist …`)로 쓴다. 전용 시뮬레이터는 `iPhone 18 Pro`. 다른 저장소 기기에는 설치하지 않는다(앱 ID가 같아 덮어쓴다). 전체 배정은 `../AGENTS.md`.
 
 - `tuist generate --no-open`: 프로젝트 생성(빌드·테스트 전, `Project.swift` 변경 뒤 먼저)
 - `xcodebuild build -workspace FutureETP.xcworkspace -scheme FutureETP-Dev -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath build/dd`: dev 변형 빌드. prod는 `-scheme FutureETP`(Release)
