@@ -42,7 +42,7 @@ Swift/SwiftUI로 만드는 futureETP 앱(iOS). 기능·화면·동작은 RN 앱(
 용어 정의 전체는 `../futureETP_ReactNative/docs/product.md`의 "용어"·"계산 정의".
 
 - CME 원자재 선물 데이터를 보는 앱. 모든 계산은 서버가 CME 공식 정산가(settlement) 기준으로 하고, 날짜는 CME 거래일(미국 중부 17시에 바뀜)로 센다
-- 화면: A 원자재 목록 → C 원자재 화면의 하단 탭 C-a 이격도차트 / C-c 월물차트 / C-b 월물커브 / C-d ETP(D-111), 탭 밖 C-d-a ETP 상세. B 설정(B-a 알림 설정, B-b 접근 키). rare 레벨 도달 푸시 알림
+- 화면: A 원자재 목록, C 원자재 화면(하단 탭), B 설정, rare 레벨 도달 푸시 알림. 화면 ID·이름·탭 순서는 `../futureETP_ReactNative/docs/wireframes/screens.md` 첫 화면 표가 원본이라 여기 적지 않는다
 - 장 상태는 장중/휴장/정산 대기(`OPEN`·`CLOSED`·`SETTLEMENT_PENDING`, D-022)
 
 ## Architecture 규칙
